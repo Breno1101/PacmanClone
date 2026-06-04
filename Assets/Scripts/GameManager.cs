@@ -40,6 +40,7 @@ public class GameManager : MonoBehaviour
     private bool hasStoredPlayerScale;
     private bool fruit30Spawned;
     private bool fruit70Spawned;
+    private bool introJinglePlayed;
 
     // Atores (player/fantasmas) só se movem e matam durante Playing.
     public static bool IsGameplayActive =>
@@ -56,7 +57,9 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         GameAudioManager.EnsureExists();
-        ScoreHUD.EnsureInFase2();
+        ScoreHUD.EnsureInGameplay();
+        PauseMenu.Ensure();
+        ScreenFader.FadeIn();
 
         RefreshCollectibleCount();
 
@@ -98,7 +101,13 @@ public class GameManager : MonoBehaviour
         AddPoints(collectible.PointValue);
         OnPelletEaten?.Invoke();
 
-        if (collectible is PowerPellet)
+        bool isPower = collectible is PowerPellet;
+        CollectPopEffect.Spawn(
+            collectible.transform.position,
+            new Color(1f, 0.92f, 0.05f, 1f),
+            isPower ? 0.7f : 0.35f);
+
+        if (isPower)
             StartPowerMode();
 
         TrySpawnFruit();
@@ -109,7 +118,9 @@ public class GameManager : MonoBehaviour
 
     public void OnGhostEaten(EnemyMovement ghost)
     {
-        AddPoints(PowerMode.NextGhostPoints());
+        int points = PowerMode.NextGhostPoints();
+        AddPoints(points);
+        FloatingText.Spawn(ghost.transform.position, points.ToString());
 
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PlayGhostEaten();
@@ -117,7 +128,9 @@ public class GameManager : MonoBehaviour
 
     public void OnFruitCollected(Vector3 position)
     {
-        AddPoints(LevelProgression.FruitPoints);
+        int points = LevelProgression.FruitPoints;
+        AddPoints(points);
+        FloatingText.Spawn(position, points.ToString());
 
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PlayFruit();
@@ -176,6 +189,12 @@ public class GameManager : MonoBehaviour
         while (Time.timeScale == 0f)
             yield return null;
 
+        if (!introJinglePlayed && GameAudioManager.Instance != null)
+        {
+            introJinglePlayed = true;
+            GameAudioManager.Instance.PlayReady();
+        }
+
         if (!IsTutorialScene)
         {
             HudBanner.Show($"NÍVEL {LevelProgression.CurrentLevel}", 0.9f);
@@ -200,6 +219,7 @@ public class GameManager : MonoBehaviour
     {
         State = GameState.Dying;
         PowerMode.Reset();
+        CameraShake.Shake(0.18f, 0.35f);
 
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PauseMusic();
@@ -312,8 +332,9 @@ public class GameManager : MonoBehaviour
         TutorialState.skipTutorial = true;
         MazeRuntimeState.RequestNewSeed();
 
-        if (GameAudioManager.Instance != null)
-            GameAudioManager.Instance.ResumeMusic();
+        Coroutine fade = ScreenFader.FadeOut(0.4f);
+        if (fade != null)
+            yield return fade;
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }

@@ -7,7 +7,6 @@ public class GameOverManager : MonoBehaviour
     public static GameOverManager instance;
 
     public GameObject gameOverPopup;
-    [SerializeField] private bool showScoreOnGameOver = true;
     [SerializeField] private TextMeshProUGUI scoreText;
 
     private bool isShowing;

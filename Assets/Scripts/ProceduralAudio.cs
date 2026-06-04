@@ -47,6 +47,49 @@ public static class ProceduralAudio
             Tone(990f, 0.12f, 0.32f)));
     }
 
+    public static AudioClip CreateReadyJingleClip()
+    {
+        return BuildClip("ready", Concat(
+            Tone(392f, 0.09f, 0.28f),
+            Tone(523f, 0.09f, 0.28f),
+            Tone(659f, 0.09f, 0.28f),
+            Tone(784f, 0.2f, 0.32f)));
+    }
+
+    // Sirene em loop: frequência sobe e desce em triângulo, fase contínua
+    // (sem cliques no meio) e bordas suavizadas para o loop.
+    public static AudioClip CreateSirenLoopClip()
+    {
+        return BuildClip("siren", SirenWave(280f, 460f, 0.7f, 0.16f));
+    }
+
+    public static AudioClip CreateFrightenedLoopClip()
+    {
+        return BuildClip("frightened", SirenWave(180f, 340f, 0.3f, 0.15f));
+    }
+
+    static float[] SirenWave(float lowHz, float highHz, float duration, float volume)
+    {
+        int count = Mathf.Max(1, Mathf.RoundToInt(SampleRate * duration));
+        float[] data = new float[count];
+        double phase = 0.0;
+        int edgeSamples = Mathf.RoundToInt(SampleRate * 0.005f);
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)count;
+            float triangle = t < 0.5f ? t * 2f : (1f - t) * 2f;
+            float freq = Mathf.Lerp(lowHz, highHz, triangle);
+            phase += 2.0 * Mathf.PI * freq / SampleRate;
+
+            float edgeIn = Mathf.Clamp01(i / (float)edgeSamples);
+            float edgeOut = Mathf.Clamp01((count - i) / (float)edgeSamples);
+            data[i] = (float)System.Math.Sin(phase) * volume * edgeIn * edgeOut;
+        }
+
+        return data;
+    }
+
     public static AudioClip CreateMusicLoopClip()
     {
         float[] notes = { 262f, 330f, 392f, 523f, 392f, 330f };

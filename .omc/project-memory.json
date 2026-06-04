@@ -82,8 +82,8 @@
   "hotPaths": [
     {
       "path": "Assets/Scripts/GameManager.cs",
-      "accessCount": 9,
-      "lastAccessed": 1780613864778,
+      "accessCount": 17,
+      "lastAccessed": 1780614245182,
       "type": "file"
     },
     {
@@ -100,14 +100,14 @@
     },
     {
       "path": "Assets/Scripts/GameAudioManager.cs",
-      "accessCount": 7,
-      "lastAccessed": 1780613651760,
+      "accessCount": 8,
+      "lastAccessed": 1780614162259,
       "type": "file"
     },
     {
       "path": "Assets/Scripts/ScoreHUD.cs",
-      "accessCount": 6,
-      "lastAccessed": 1780613899256,
+      "accessCount": 8,
+      "lastAccessed": 1780614244990,
       "type": "file"
     },
     {
@@ -123,15 +123,21 @@
       "type": "file"
     },
     {
+      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
+      "accessCount": 5,
+      "lastAccessed": 1780614270065,
+      "type": "file"
+    },
+    {
       "path": "Assets/Scripts/GhostEyeLook.cs",
       "accessCount": 4,
       "lastAccessed": 1780613408046,
       "type": "file"
     },
     {
-      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
+      "path": "Assets/Scripts/GameOverManager.cs",
       "accessCount": 4,
-      "lastAccessed": 1780613917322,
+      "lastAccessed": 1780614231584,
       "type": "file"
     },
     {
@@ -141,9 +147,9 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/GameOverManager.cs",
+      "path": "Assets/Scripts/ProceduralAudio.cs",
       "accessCount": 3,
-      "lastAccessed": 1780613881976,
+      "lastAccessed": 1780614169629,
       "type": "file"
     },
     {
@@ -168,12 +174,6 @@
       "path": "Assets/Scripts/PlayerStealthVisual.cs",
       "accessCount": 2,
       "lastAccessed": 1780613618515,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/ProceduralAudio.cs",
-      "accessCount": 2,
-      "lastAccessed": 1780613654802,
       "type": "file"
     },
     {
@@ -252,6 +252,36 @@
       "path": "Assets/Scripts/BonusFruit.cs",
       "accessCount": 1,
       "lastAccessed": 1780613357381,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PauseMenu.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780614096968,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/FloatingText.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780614109915,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/CollectPopEffect.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780614117702,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/CameraShake.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780614122109,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ScreenFader.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780614130104,
       "type": "file"
     }
   ],
