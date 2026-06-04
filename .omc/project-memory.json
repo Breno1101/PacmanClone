@@ -111,6 +111,12 @@
       "type": "file"
     },
     {
+      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
+      "accessCount": 6,
+      "lastAccessed": 1780614285246,
+      "type": "file"
+    },
+    {
       "path": "Assets/Scripts/GhostAppearance.cs",
       "accessCount": 5,
       "lastAccessed": 1780613389847,
@@ -120,12 +126,6 @@
       "path": "Assets/Scripts/MenuManager.cs",
       "accessCount": 5,
       "lastAccessed": 1780613906253,
-      "type": "file"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
-      "accessCount": 5,
-      "lastAccessed": 1780614270065,
       "type": "file"
     },
     {

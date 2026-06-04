@@ -61,6 +61,8 @@ No Unity test infra in repo; validation = compile-check via reading + user playt
 - [x] Phase 1 — commit 34c3c9b
 - [x] Phase 2 — commit afedd71
 - [x] Phase 3 — commit 187a7f4
-- [x] Phase 4
+- [x] Phase 4 — commit 617d6ca
+
+All phases implemented. Pending: compile + playtest in Unity Editor (not available on this machine).
 
 (Boxes ticked as the loop completes each phase.)
