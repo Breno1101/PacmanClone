@@ -8,13 +8,21 @@ public static class LevelProgression
 
     public static int CurrentLevel { get; private set; } = 1;
 
-    public static void ResetToFirstLevel()
+    // Pontos/vidas carregados de um nível para o próximo (a cena recarrega).
+    public static int CarriedScore { get; private set; }
+    public static int CarriedLives { get; private set; } = 3;
+
+    public static void BeginRun()
     {
         CurrentLevel = 1;
+        CarriedScore = 0;
+        CarriedLives = 3;
     }
 
-    public static void AdvanceLevel()
+    public static void CarryToNextLevel(int score, int lives)
     {
+        CarriedScore = score;
+        CarriedLives = lives;
         CurrentLevel++;
     }
 

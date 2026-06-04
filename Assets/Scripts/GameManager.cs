@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum GameState
 {
@@ -44,9 +45,12 @@ public class GameManager : MonoBehaviour
     public static bool IsGameplayActive =>
         instance == null || instance.State == GameState.Playing;
 
+    bool IsTutorialScene => gameObject.scene.name == "Fase1";
+
     void Awake()
     {
         instance = this;
+        Lives = LevelProgression.CarriedLives;
     }
 
     void Start()
@@ -71,7 +75,7 @@ public class GameManager : MonoBehaviour
 
     public void RefreshCollectibleCount()
     {
-        score = 0;
+        score = LevelProgression.CarriedScore;
         PelletsEaten = 0;
         fruit30Spawned = false;
         fruit70Spawned = false;
@@ -171,6 +175,12 @@ public class GameManager : MonoBehaviour
         // Espera o popup de tutorial (timeScale 0) fechar antes do READY.
         while (Time.timeScale == 0f)
             yield return null;
+
+        if (!IsTutorialScene)
+        {
+            HudBanner.Show($"NÍVEL {LevelProgression.CurrentLevel}", 0.9f);
+            yield return new WaitForSeconds(0.9f);
+        }
 
         HudBanner.Show("READY!", readyDuration);
         yield return new WaitForSeconds(readyDuration);
@@ -277,7 +287,35 @@ public class GameManager : MonoBehaviour
     void HandleLevelComplete()
     {
         State = GameState.LevelClear;
-        ShowWin();
+        LevelProgression.TrySetHighScore(score);
+
+        if (IsTutorialScene)
+            ShowWin();
+        else
+            StartCoroutine(LevelClearSequence());
+    }
+
+    // Níveis infinitos: interstitial e recarrega a cena com seed nova e
+    // dificuldade maior, carregando pontos e vidas.
+    IEnumerator LevelClearSequence()
+    {
+        if (GameAudioManager.Instance != null)
+        {
+            GameAudioManager.Instance.PauseMusic();
+            GameAudioManager.Instance.PlayWin();
+        }
+
+        HudBanner.Show($"NÍVEL {LevelProgression.CurrentLevel} COMPLETO!");
+        yield return new WaitForSeconds(2.2f);
+
+        LevelProgression.CarryToNextLevel(score, Lives);
+        TutorialState.skipTutorial = true;
+        MazeRuntimeState.RequestNewSeed();
+
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.ResumeMusic();
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     void ShowWin()

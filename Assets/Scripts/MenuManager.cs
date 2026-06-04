@@ -61,6 +61,7 @@ public class MenuManager : MonoBehaviour
             RefreshMenuSprites(canvas.transform);
             StyleTitle(canvas.transform);
             StyleButtons(canvas.transform);
+            RefreshHighScoreLabel(canvas.transform);
             LoadFrames();
         }
         finally
@@ -107,6 +108,8 @@ public class MenuManager : MonoBehaviour
 
     public void GoToTutorial()
     {
+        PowerMode.Reset();
+        LevelProgression.BeginRun();
         SceneManager.LoadScene("Fase1");
     }
 
@@ -114,7 +117,7 @@ public class MenuManager : MonoBehaviour
     {
         TutorialState.skipTutorial = true;
         PowerMode.Reset();
-        LevelProgression.ResetToFirstLevel();
+        LevelProgression.BeginRun();
         SceneManager.LoadScene("Fase2");
     }
 
@@ -339,6 +342,29 @@ public class MenuManager : MonoBehaviour
         tmp.outlineWidth = 0.25f;
         tmp.outlineColor = new Color32(0, 40, 140, 255);
         tmp.characterSpacing = 8f;
+    }
+
+    static void RefreshHighScoreLabel(Transform canvas)
+    {
+        Transform existing = FindDeep(canvas, "HighScoreLabel");
+        TextMeshProUGUI label = existing != null ? existing.GetComponent<TextMeshProUGUI>() : null;
+
+        if (label == null)
+        {
+            RectTransform rt = CreateRect("HighScoreLabel", canvas, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+            rt.anchoredPosition = new Vector2(0f, 140f);
+            rt.sizeDelta = new Vector2(700f, 40f);
+
+            label = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            label.fontSize = 30;
+            label.fontStyle = FontStyles.Bold;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.92f, 0.05f, 0.95f);
+            label.raycastTarget = false;
+        }
+
+        int highScore = LevelProgression.LoadHighScore();
+        label.text = highScore > 0 ? $"RECORDE: {highScore}" : string.Empty;
     }
 
     static void StyleButtons(Transform canvas)

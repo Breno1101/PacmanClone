@@ -28,6 +28,7 @@ public class WinManager : MonoBehaviour
     public void RestartGame()
     {
         TutorialState.skipTutorial = true;
+        LevelProgression.BeginRun();
         MazeRuntimeState.RequestNewSeed();
         Time.timeScale = 1f;
 

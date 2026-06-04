@@ -81,6 +81,12 @@
   },
   "hotPaths": [
     {
+      "path": "Assets/Scripts/GameManager.cs",
+      "accessCount": 9,
+      "lastAccessed": 1780613864778,
+      "type": "file"
+    },
+    {
       "path": "Assets/Scripts/EnemyMovement.cs",
       "accessCount": 8,
       "lastAccessed": 1780613540216,
@@ -99,9 +105,21 @@
       "type": "file"
     },
     {
+      "path": "Assets/Scripts/ScoreHUD.cs",
+      "accessCount": 6,
+      "lastAccessed": 1780613899256,
+      "type": "file"
+    },
+    {
       "path": "Assets/Scripts/GhostAppearance.cs",
       "accessCount": 5,
       "lastAccessed": 1780613389847,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MenuManager.cs",
+      "accessCount": 5,
+      "lastAccessed": 1780613906253,
       "type": "file"
     },
     {
@@ -111,15 +129,9 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/GameManager.cs",
-      "accessCount": 4,
-      "lastAccessed": 1780613605084,
-      "type": "file"
-    },
-    {
       "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
-      "accessCount": 3,
-      "lastAccessed": 1780613315539,
+      "accessCount": 4,
+      "lastAccessed": 1780613917322,
       "type": "file"
     },
     {
@@ -129,15 +141,9 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/ScoreHUD.cs",
-      "accessCount": 3,
-      "lastAccessed": 1780613636693,
-      "type": "file"
-    },
-    {
       "path": "Assets/Scripts/GameOverManager.cs",
-      "accessCount": 2,
-      "lastAccessed": 1780613153209,
+      "accessCount": 3,
+      "lastAccessed": 1780613881976,
       "type": "file"
     },
     {
@@ -165,27 +171,27 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/MenuManager.cs",
-      "accessCount": 2,
-      "lastAccessed": 1780613620751,
-      "type": "file"
-    },
-    {
       "path": "Assets/Scripts/ProceduralAudio.cs",
       "accessCount": 2,
       "lastAccessed": 1780613654802,
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/PlayerStealthMode.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609658247,
+      "path": "Assets/Scripts/LevelProgression.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613841637,
       "type": "file"
     },
     {
       "path": "Assets/Scripts/WinTutorial.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613884330,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerStealthMode.cs",
       "accessCount": 1,
-      "lastAccessed": 1780609658738,
+      "lastAccessed": 1780609658247,
       "type": "file"
     },
     {
@@ -240,12 +246,6 @@
       "path": "Assets/Scripts/GhostMode.cs",
       "accessCount": 1,
       "lastAccessed": 1780613324041,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/LevelProgression.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780613334409,
       "type": "file"
     },
     {

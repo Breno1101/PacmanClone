@@ -48,7 +48,11 @@ public class ScoreHUD : MonoBehaviour
             return;
 
         GameManager manager = GameManager.instance;
-        scoreLabel.text = $"PONTOS\n{(manager != null ? manager.score : 0)}";
+        int score = manager != null ? manager.score : 0;
+        scoreLabel.text =
+            $"NÍVEL {LevelProgression.CurrentLevel}\n" +
+            $"PONTOS\n{score}\n" +
+            $"RECORDE\n{LevelProgression.LoadHighScore()}";
     }
 
     TextMeshProUGUI BuildScorePanel()
@@ -85,7 +89,7 @@ public class ScoreHUD : MonoBehaviour
         panelRt.anchorMax = new Vector2(0f, 0.5f);
         panelRt.pivot = new Vector2(0f, 0.5f);
         panelRt.anchoredPosition = new Vector2(20f, 0f);
-        panelRt.sizeDelta = new Vector2(160f, 130f);
+        panelRt.sizeDelta = new Vector2(170f, 200f);
 
         RectTransform textRt = label.rectTransform;
         textRt.anchorMin = Vector2.zero;
@@ -93,7 +97,7 @@ public class ScoreHUD : MonoBehaviour
         textRt.offsetMin = new Vector2(10f, 10f);
         textRt.offsetMax = new Vector2(-10f, -10f);
 
-        label.fontSize = 26;
+        label.fontSize = 22;
         label.fontStyle = FontStyles.Bold;
         label.alignment = TextAlignmentOptions.Center;
         label.color = new Color(1f, 0.92f, 0.05f, 1f);
