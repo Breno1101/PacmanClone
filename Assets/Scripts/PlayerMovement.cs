@@ -7,8 +7,11 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private LayerMask wallLayer;
     [SerializeField] private float wallCheckSkin = 0.02f;
     [SerializeField] [Range(0.75f, 1f)] private float wallCheckRadiusScale = 0.88f;
+    [Tooltip("Distância máxima do centro do corredor (em células) para permitir curva com snap.")]
+    [SerializeField] [Range(0.1f, 0.45f)] private float corneringTolerance = 0.3f;
 
-    private Vector2 direction = Vector2.zero;
+    private Vector2 currentDirection = Vector2.zero;
+    private Vector2 desiredDirection = Vector2.zero;
     private Rigidbody2D rb;
     private CircleCollider2D movementCircle;
 
@@ -30,35 +33,117 @@ public class PlayerMovement : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
-            direction = Vector2.up;
+            desiredDirection = Vector2.up;
 
         else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
-            direction = Vector2.down;
+            desiredDirection = Vector2.down;
 
         else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
-            direction = Vector2.left;
+            desiredDirection = Vector2.left;
 
         else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
-            direction = Vector2.right;
-
-        RotatePlayer();
+            desiredDirection = Vector2.right;
     }
 
     void FixedUpdate()
     {
-        if (direction == Vector2.zero)
+        if (!GameManager.IsGameplayActive)
         {
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        if (IsBlocked(direction))
+        TryApplyDesiredDirection();
+
+        if (currentDirection == Vector2.zero || IsBlocked(currentDirection))
         {
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        rb.linearVelocity = direction * speed;
+        AlignToCorridorCenter();
+        rb.linearVelocity = currentDirection * speed;
+    }
+
+    public void ResetForRespawn()
+    {
+        currentDirection = Vector2.zero;
+        desiredDirection = Vector2.zero;
+        transform.rotation = Quaternion.identity;
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+    }
+
+    // Input buffering: a direção desejada fica guardada e é aplicada no primeiro
+    // instante em que a curva se torna possível. Enquanto isso o jogador segue
+    // na direção atual (nunca para "grudado" na parede por ter pedido cedo demais).
+    void TryApplyDesiredDirection()
+    {
+        if (desiredDirection == Vector2.zero || desiredDirection == currentDirection)
+            return;
+
+        if (!IsBlocked(desiredDirection) || TryCorneringTurn(desiredDirection))
+        {
+            currentDirection = desiredDirection;
+            RotatePlayer();
+        }
+    }
+
+    // Cornering assist: perto do centro da célula, se a grade permite o passo,
+    // encosta o eixo perpendicular no centro do corredor e libera a curva —
+    // mesmo que o CircleCast físico ainda esbarre na quina.
+    bool TryCorneringTurn(Vector2 dir)
+    {
+        if (!MazeNavigation.IsReady)
+            return false;
+
+        Vector2Int cell = MazeNavigation.WorldToGrid(rb.position);
+        if (!MazeNavigation.IsWalkable(cell))
+            return false;
+
+        Vector2 center = MazeNavigation.GridToWorld(cell);
+        float tolerance = MazeNavigation.CellSize * corneringTolerance;
+        bool horizontalTurn = Mathf.Abs(dir.x) > 0.5f;
+
+        float perpendicularOffset = horizontalTurn
+            ? Mathf.Abs(rb.position.y - center.y)
+            : Mathf.Abs(rb.position.x - center.x);
+
+        if (perpendicularOffset > tolerance)
+            return false;
+
+        if (!MazeNavigation.CanStepFromWorld(center, dir))
+            return false;
+
+        rb.position = horizontalTurn
+            ? new Vector2(rb.position.x, center.y)
+            : new Vector2(center.x, rb.position.y);
+
+        return true;
+    }
+
+    // Mantém o eixo perpendicular convergindo para o centro do corredor enquanto anda,
+    // para que a próxima curva já encontre o jogador alinhado.
+    void AlignToCorridorCenter()
+    {
+        if (!MazeNavigation.IsReady)
+            return;
+
+        Vector2Int cell = MazeNavigation.WorldToGrid(rb.position);
+        if (!MazeNavigation.IsWalkable(cell))
+            return;
+
+        Vector2 center = MazeNavigation.GridToWorld(cell);
+        Vector2 pos = rb.position;
+        float snapStep = speed * 2f * Time.fixedDeltaTime;
+
+        if (Mathf.Abs(currentDirection.x) > 0.5f)
+            pos.y = Mathf.MoveTowards(pos.y, center.y, snapStep);
+        else
+            pos.x = Mathf.MoveTowards(pos.x, center.x, snapStep);
+
+        rb.position = pos;
     }
 
     CircleCollider2D GetMovementCircle()
@@ -106,16 +191,16 @@ public class PlayerMovement : MonoBehaviour
 
     void RotatePlayer()
     {
-        if (direction == Vector2.right)
+        if (currentDirection == Vector2.right)
             transform.rotation = Quaternion.Euler(0, 0, 0);
 
-        else if (direction == Vector2.left)
+        else if (currentDirection == Vector2.left)
             transform.rotation = Quaternion.Euler(0, 0, 180);
 
-        else if (direction == Vector2.up)
+        else if (currentDirection == Vector2.up)
             transform.rotation = Quaternion.Euler(0, 0, 90);
 
-        else if (direction == Vector2.down)
+        else if (currentDirection == Vector2.down)
             transform.rotation = Quaternion.Euler(0, 0, -90);
     }
 }

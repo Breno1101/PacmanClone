@@ -112,11 +112,15 @@ public class GameAudioManager : MonoBehaviour
         PlaySfx(collectClip, 0.95f + Random.Range(-0.05f, 0.05f));
     }
 
-    public void PlayDeath()
+    public void PauseMusic()
     {
         if (musicSource != null && musicSource.isPlaying)
             musicSource.Pause();
+    }
 
+    public void PlayDeath()
+    {
+        PauseMusic();
         PlaySfx(deathClip);
     }
 

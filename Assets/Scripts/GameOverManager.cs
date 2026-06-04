@@ -34,9 +34,6 @@ public class GameOverManager : MonoBehaviour
         gameOverPopup.SetActive(true);
         ActivatePopupBlur(gameOverPopup);
 
-        if (GameAudioManager.Instance != null)
-            GameAudioManager.Instance.PlayDeath();
-
         if (showScoreOnGameOver)
             UpdateScoreText();
 

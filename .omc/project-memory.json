@@ -1,0 +1,229 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1780609570054,
+  "projectRoot": "/Users/luca/Development/projects/PacmanClone",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "Assets": {
+      "path": "Assets",
+      "purpose": "Static assets",
+      "fileCount": 14,
+      "lastAccessed": 1780609570050,
+      "keyFiles": [
+        "Animation.meta",
+        "DefaultVolumeProfile.asset",
+        "DefaultVolumeProfile.asset.meta",
+        "Editor.meta",
+        "InputSystem_Actions.inputactions"
+      ]
+    },
+    "Docs": {
+      "path": "Docs",
+      "purpose": "Documentation",
+      "fileCount": 2,
+      "lastAccessed": 1780609570050,
+      "keyFiles": [
+        "Documentacao_PackmanClone.pdf",
+        "gerar_documentacao.py"
+      ]
+    },
+    "Packages": {
+      "path": "Packages",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1780609570050,
+      "keyFiles": [
+        "manifest.json",
+        "packages-lock.json"
+      ]
+    },
+    "ProjectSettings": {
+      "path": "ProjectSettings",
+      "purpose": null,
+      "fileCount": 26,
+      "lastAccessed": 1780609570051,
+      "keyFiles": [
+        "AudioManager.asset",
+        "ClusterInputManager.asset",
+        "DynamicsManager.asset",
+        "EditorBuildSettings.asset",
+        "EditorSettings.asset"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "Assets/Scripts/EnemyMovement.cs",
+      "accessCount": 5,
+      "lastAccessed": 1780613133633,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ProceduralLevelBuilder.cs",
+      "accessCount": 5,
+      "lastAccessed": 1780613148750,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GameManager.cs",
+      "accessCount": 3,
+      "lastAccessed": 1780613177237,
+      "type": "file"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
+      "accessCount": 2,
+      "lastAccessed": 1780612932497,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerMovement.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613072911,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GameAudioManager.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613151072,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GameOverManager.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613153209,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ScoreHUD.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609656350,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/Collectible.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609657746,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerStealthMode.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609658247,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/WinTutorial.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609658738,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PopUp.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609659150,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MenuManager.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609664838,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/SecondaryEnemySpawner.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609665783,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerStealthVisual.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609666221,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ProceduralAudio.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780609666514,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MazeNavigation.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612794788,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GhostAppearance.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612795703,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MazeRuntimeState.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612796141,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MazeGenerator.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612796627,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GhostEyeLook.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612797546,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/TutorialState.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612798067,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MenuLegacyScripts.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780612798339,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/HudBanner.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780613114332,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

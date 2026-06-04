@@ -25,6 +25,8 @@ public class EnemyMovement : MonoBehaviour
     private float nextPathRecalcTime;
     private Vector2Int lastPlayerCell = new Vector2Int(int.MinValue, int.MinValue);
     private static bool enemyWallCollisionIgnored;
+    private Vector2 homePosition;
+    private bool hasHomePosition;
 
     void Start()
     {
@@ -65,6 +67,30 @@ public class EnemyMovement : MonoBehaviour
         pathIndex = 0;
         nextPathRecalcTime = 0f;
         lastPlayerCell = new Vector2Int(int.MinValue, int.MinValue);
+    }
+
+    public void SetHome(Vector2 worldPosition)
+    {
+        homePosition = worldPosition;
+        hasHomePosition = true;
+    }
+
+    public void ResetForRespawn()
+    {
+        if (hasHomePosition)
+            transform.position = homePosition;
+
+        hasKilled = false;
+        killEnableTime = Time.time + killDetectionDelay;
+        currentDirection = Vector2.zero;
+
+        if (rb != null)
+        {
+            rb.position = transform.position;
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        InvalidatePath();
     }
 
     void CacheCombatColliders()
@@ -129,19 +155,18 @@ public class EnemyMovement : MonoBehaviour
 
     bool CanDetectKill()
     {
+        if (!GameManager.IsGameplayActive)
+            return false;
+
         if (PlayerStealthMode.IsActive)
             return false;
 
-        if (Time.time < killEnableTime)
-            return false;
-
-        GameObject tutorial = GameObject.Find("TutorialPopUp");
-        return tutorial == null || !tutorial.activeInHierarchy;
+        return Time.time >= killEnableTime;
     }
 
     void FixedUpdate()
     {
-        if (player == null || !MazeNavigation.IsReady)
+        if (!GameManager.IsGameplayActive || player == null || !MazeNavigation.IsReady)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -375,14 +400,11 @@ public class EnemyMovement : MonoBehaviour
         if (hasKilled)
             return;
 
-        if (GameOverManager.instance == null)
-            GameOverManager.instance = FindFirstObjectByType<GameOverManager>();
-
-        if (GameOverManager.instance == null)
+        if (GameManager.instance == null)
             return;
 
         hasKilled = true;
-        GameOverManager.instance.ShowGameOver();
+        GameManager.instance.OnPlayerCaught();
     }
 
     void OnTriggerEnter2D(Collider2D other)

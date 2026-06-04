@@ -34,6 +34,8 @@ public class ProceduralLevelBuilder : MonoBehaviour
     [SerializeField] private bool adjustCamera = true;
     [SerializeField] private float cameraPadding = 1f;
 
+    public Vector2 PlayerSpawnWorld { get; private set; }
+
     private Transform generatedRoot;
     private readonly List<Vector2Int> pathCells = new List<Vector2Int>();
     private readonly HashSet<Vector2Int> pathCellSet = new HashSet<Vector2Int>();
@@ -496,6 +498,7 @@ public class ProceduralLevelBuilder : MonoBehaviour
         EnemyMovement enemyMovement = clone.GetComponent<EnemyMovement>();
         if (enemyMovement != null)
         {
+            enemyMovement.SetHome(cloneTransform.position);
             enemyMovement.RefreshCombatSetup();
             enemyMovement.InvalidatePath();
         }
@@ -525,6 +528,7 @@ public class ProceduralLevelBuilder : MonoBehaviour
         {
             ApplyActorMazeSetup(player, isPlayer: true);
             player.position = GridToWorld(origin, playerCell.x, playerCell.y);
+            PlayerSpawnWorld = player.position;
 
             PlayerStealthVisual stealthVisual = player.GetComponent<PlayerStealthVisual>();
             if (stealthVisual != null)
@@ -539,6 +543,7 @@ public class ProceduralLevelBuilder : MonoBehaviour
             EnemyMovement enemyMovement = enemy.GetComponent<EnemyMovement>();
             if (enemyMovement != null)
             {
+                enemyMovement.SetHome(enemy.position);
                 enemyMovement.RefreshCombatSetup();
                 enemyMovement.InvalidatePath();
             }
