@@ -23,13 +23,13 @@ public class ScoreHUD : MonoBehaviour
         else if (scoreLabel != null)
             ApplySideLayout(scoreLabel.transform.parent as RectTransform, scoreLabel);
 
-        GameManager.OnScoreChanged += HandleScoreChanged;
+        GameManager.OnPointsChanged += HandlePointsChanged;
         RefreshLabel();
     }
 
     void OnDisable()
     {
-        GameManager.OnScoreChanged -= HandleScoreChanged;
+        GameManager.OnPointsChanged -= HandlePointsChanged;
     }
 
     static bool IsFase2()
@@ -37,7 +37,7 @@ public class ScoreHUD : MonoBehaviour
         return SceneManager.GetActiveScene().name == SceneName;
     }
 
-    void HandleScoreChanged(int score, int total, bool stealthActivated)
+    void HandlePointsChanged(int score)
     {
         RefreshLabel();
     }
@@ -48,13 +48,7 @@ public class ScoreHUD : MonoBehaviour
             return;
 
         GameManager manager = GameManager.instance;
-        if (manager == null)
-        {
-            scoreLabel.text = "PONTOS\n0 / 0";
-            return;
-        }
-
-        scoreLabel.text = $"PONTOS\n{manager.score} / {manager.totalCollectibles}";
+        scoreLabel.text = $"PONTOS\n{(manager != null ? manager.score : 0)}";
     }
 
     TextMeshProUGUI BuildScorePanel()

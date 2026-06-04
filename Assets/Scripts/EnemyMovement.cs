@@ -1,32 +1,60 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum GhostPersonality
+{
+    Direct,  // mira a célula do jogador (Blinky)
+    Ambush,  // mira 4 células à frente do jogador (Pinky)
+    Wander   // mira a vizinhança do jogador com desvio aleatório (Clyde-ish)
+}
+
+public enum GhostState
+{
+    Chase,
+    Scatter,
+    Frightened,
+    Eaten
+}
+
 public class EnemyMovement : MonoBehaviour
 {
+    static readonly Color FrightenedBlue = new Color(0.15f, 0.25f, 0.95f, 1f);
+    static readonly Color FrightenedFlash = new Color(0.92f, 0.92f, 1f, 1f);
+
     public Transform player;
     public float speed = 2f;
+    public GhostPersonality personality = GhostPersonality.Direct;
 
     [SerializeField] private LayerMask wallLayer;
     [SerializeField] private float killDetectionDelay = 2f;
     [SerializeField] private float pathRecalcInterval = 0.25f;
     [SerializeField] private float waypointReachThreshold = 0.4f;
 
+    public GhostState State { get; private set; } = GhostState.Scatter;
+
     private Rigidbody2D rb;
     private CircleCollider2D movementCircle;
     private BoxCollider2D physicsBox;
     private CircleCollider2D killTrigger;
     private Collider2D playerCollider;
+    private GhostEyeLook eyeLook;
     private Vector2 currentDirection;
     private bool hasKilled;
     private float killEnableTime;
+    private bool frightenedFlashOn;
+
+    private Vector2 homePosition;
+    private bool hasHomePosition;
+    private Vector2Int scatterCorner;
+    private bool hasScatterCorner;
 
     private readonly List<Vector2Int> currentPath = new List<Vector2Int>();
     private int pathIndex;
     private float nextPathRecalcTime;
     private Vector2Int lastPlayerCell = new Vector2Int(int.MinValue, int.MinValue);
+    private Vector2Int currentTargetCell = new Vector2Int(int.MinValue, int.MinValue);
+    private GhostState lastPathState = GhostState.Scatter;
     private static bool enemyWallCollisionIgnored;
-    private Vector2 homePosition;
-    private bool hasHomePosition;
 
     void Start()
     {
@@ -42,6 +70,10 @@ public class EnemyMovement : MonoBehaviour
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
         GhostEyeLook.EnsureOnEnemy(gameObject, player);
+        eyeLook = GetComponent<GhostEyeLook>();
+
+        if (!hasHomePosition)
+            SetHome(transform.position);
     }
 
     public void RefreshCombatSetup()
@@ -67,12 +99,19 @@ public class EnemyMovement : MonoBehaviour
         pathIndex = 0;
         nextPathRecalcTime = 0f;
         lastPlayerCell = new Vector2Int(int.MinValue, int.MinValue);
+        currentTargetCell = new Vector2Int(int.MinValue, int.MinValue);
     }
 
     public void SetHome(Vector2 worldPosition)
     {
         homePosition = worldPosition;
         hasHomePosition = true;
+    }
+
+    public void SetScatterCorner(Vector2Int corner)
+    {
+        scatterCorner = corner;
+        hasScatterCorner = true;
     }
 
     public void ResetForRespawn()
@@ -83,6 +122,10 @@ public class EnemyMovement : MonoBehaviour
         hasKilled = false;
         killEnableTime = Time.time + killDetectionDelay;
         currentDirection = Vector2.zero;
+        State = GhostState.Scatter;
+
+        if (eyeLook != null)
+            eyeLook.SetNormalLook();
 
         if (rb != null)
         {
@@ -90,6 +133,23 @@ public class EnemyMovement : MonoBehaviour
             rb.linearVelocity = Vector2.zero;
         }
 
+        InvalidatePath();
+    }
+
+    // Chamado pelo GameManager quando um power pellet é comido (mesmo se já assustado).
+    public void OnPowerModeStarted()
+    {
+        if (State == GhostState.Eaten)
+            return;
+
+        State = GhostState.Frightened;
+        frightenedFlashOn = false;
+
+        if (eyeLook != null)
+            eyeLook.SetLookOverride(FrightenedBlue, recolor: true, hide: false);
+
+        // Tell clássico: fantasmas invertem a direção quando o poder ativa.
+        currentDirection = -currentDirection;
         InvalidatePath();
     }
 
@@ -158,9 +218,6 @@ public class EnemyMovement : MonoBehaviour
         if (!GameManager.IsGameplayActive)
             return false;
 
-        if (PlayerStealthMode.IsActive)
-            return false;
-
         return Time.time >= killEnableTime;
     }
 
@@ -172,12 +229,14 @@ public class EnemyMovement : MonoBehaviour
             return;
         }
 
+        UpdateState();
+
         Vector2 playerPos = player.position;
         UpdatePath(playerPos);
 
-        Vector2 chosen = GetPathDirection(playerPos);
+        Vector2 chosen = GetPathDirection();
         if (chosen == Vector2.zero)
-            chosen = GetGridFallbackDirection(playerPos);
+            chosen = GetGridFallbackDirection();
 
         if (chosen != Vector2.zero && !CanMoveOnGrid(chosen))
             chosen = Vector2.zero;
@@ -190,33 +249,217 @@ public class EnemyMovement : MonoBehaviour
         {
             currentDirection = chosen;
             AlignToCorridorCenter();
-            float chaseSpeed = HasLineOfSightToPlayer(playerPos) ? speed * 1.15f : speed;
-            rb.linearVelocity = chosen * chaseSpeed;
+            rb.linearVelocity = chosen * GetCurrentSpeed(playerPos);
         }
 
-        if (CanDetectKill() && IsTouchingPlayer())
+        if (IsTouchingPlayer())
+            ResolvePlayerContact();
+    }
+
+    void UpdateState()
+    {
+        if (State == GhostState.Eaten)
+        {
+            if (Vector2.Distance(rb.position, homePosition) <= GetWaypointReachThreshold())
+                Revive();
+            return;
+        }
+
+        if (PowerMode.IsActive)
+        {
+            if (State != GhostState.Frightened)
+                OnPowerModeStarted();
+            else
+                UpdateFrightenedFlash();
+            return;
+        }
+
+        GhostState globalState = GhostMode.IsChase ? GhostState.Chase : GhostState.Scatter;
+        if (State != globalState)
+        {
+            bool leavingFrightened = State == GhostState.Frightened;
+            State = globalState;
+            InvalidatePath();
+
+            if (leavingFrightened && eyeLook != null)
+                eyeLook.SetNormalLook();
+        }
+    }
+
+    void UpdateFrightenedFlash()
+    {
+        if (!PowerMode.IsEnding)
+            return;
+
+        bool flashOn = Mathf.FloorToInt(PowerMode.RemainingSeconds * 4f) % 2 == 0;
+        if (flashOn == frightenedFlashOn)
+            return;
+
+        frightenedFlashOn = flashOn;
+
+        if (eyeLook != null)
+            eyeLook.SetLookOverride(flashOn ? FrightenedFlash : FrightenedBlue, recolor: true, hide: false);
+    }
+
+    void Revive()
+    {
+        State = GhostMode.IsChase ? GhostState.Chase : GhostState.Scatter;
+        killEnableTime = Time.time + 0.5f;
+
+        if (eyeLook != null)
+            eyeLook.SetNormalLook();
+
+        InvalidatePath();
+    }
+
+    void BecomeEaten()
+    {
+        if (State == GhostState.Eaten)
+            return;
+
+        State = GhostState.Eaten;
+
+        if (GameManager.instance != null)
+            GameManager.instance.OnGhostEaten(this);
+
+        if (eyeLook != null)
+            eyeLook.SetLookOverride(Color.white, recolor: false, hide: true);
+
+        InvalidatePath();
+    }
+
+    void ResolvePlayerContact()
+    {
+        if (State == GhostState.Eaten)
+            return;
+
+        if (State == GhostState.Frightened)
+        {
+            BecomeEaten();
+            return;
+        }
+
+        if (CanDetectKill())
             TryKillPlayer();
     }
 
     void UpdatePath(Vector2 playerPos)
     {
         Vector2Int playerCell = MazeNavigation.WorldToGrid(playerPos);
+
         bool shouldRecalc = currentPath.Count == 0
             || Time.time >= nextPathRecalcTime
-            || playerCell != lastPlayerCell;
+            || lastPathState != State;
+
+        if ((State == GhostState.Chase || State == GhostState.Frightened) && playerCell != lastPlayerCell)
+            shouldRecalc = true;
 
         if (!shouldRecalc)
             return;
 
-        Vector2Int enemyCell = MazeNavigation.WorldToGrid(rb.position);
-        enemyCell = MazeNavigation.GetNearestWalkable(enemyCell);
+        Vector2Int enemyCell = MazeNavigation.GetNearestWalkable(MazeNavigation.WorldToGrid(rb.position));
         playerCell = MazeNavigation.GetNearestWalkable(playerCell);
+        Vector2Int targetCell = MazeNavigation.GetNearestWalkable(
+            MazeNavigation.ClampToGrid(ComputeTargetCell(enemyCell, playerCell)));
 
         currentPath.Clear();
-        currentPath.AddRange(MazeNavigation.FindPath(enemyCell, playerCell));
+        currentPath.AddRange(MazeNavigation.FindPath(enemyCell, targetCell));
         pathIndex = GetNextWaypointIndex();
         lastPlayerCell = playerCell;
+        currentTargetCell = targetCell;
+        lastPathState = State;
         nextPathRecalcTime = Time.time + pathRecalcInterval;
+    }
+
+    Vector2Int ComputeTargetCell(Vector2Int enemyCell, Vector2Int playerCell)
+    {
+        switch (State)
+        {
+            case GhostState.Eaten:
+                return MazeNavigation.WorldToGrid(homePosition);
+
+            case GhostState.Scatter:
+                return GetScatterCorner();
+
+            case GhostState.Frightened:
+            {
+                // Foge: projeta o vetor (fantasma - jogador) para longe, com desvio.
+                Vector2Int away = enemyCell - playerCell;
+                Vector2Int fleeTarget = enemyCell + away * 2 + new Vector2Int(
+                    Random.Range(-2, 3),
+                    Random.Range(-2, 3));
+                return fleeTarget;
+            }
+
+            default:
+                return GetChaseTarget(playerCell);
+        }
+    }
+
+    Vector2Int GetChaseTarget(Vector2Int playerCell)
+    {
+        switch (personality)
+        {
+            case GhostPersonality.Ambush:
+            {
+                Vector2 facing = GetPlayerFacing();
+                return playerCell + new Vector2Int(
+                    Mathf.RoundToInt(facing.x) * 4,
+                    Mathf.RoundToInt(facing.y) * 4);
+            }
+
+            case GhostPersonality.Wander:
+                return playerCell + new Vector2Int(Random.Range(-3, 4), Random.Range(-3, 4));
+
+            default:
+                return playerCell;
+        }
+    }
+
+    Vector2 GetPlayerFacing()
+    {
+        if (player == null)
+            return Vector2.zero;
+
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        return movement != null ? movement.CurrentDirection : Vector2.zero;
+    }
+
+    Vector2Int GetScatterCorner()
+    {
+        if (hasScatterCorner)
+            return scatterCorner;
+
+        // Fallback: canto derivado do id da instância (cada fantasma tende a um
+        // canto diferente). Valores grandes são clampados à grade no UpdatePath.
+        const int far = 1000;
+        switch (Mathf.Abs(GetInstanceID()) % 4)
+        {
+            case 0: return new Vector2Int(0, 0);
+            case 1: return new Vector2Int(far, 0);
+            case 2: return new Vector2Int(0, far);
+            default: return new Vector2Int(far, far);
+        }
+    }
+
+    float GetCurrentSpeed(Vector2 playerPos)
+    {
+        float baseSpeed = speed * LevelProgression.GhostSpeedMultiplier;
+
+        switch (State)
+        {
+            case GhostState.Frightened:
+                return baseSpeed * LevelProgression.FrightenedSpeedMultiplier;
+
+            case GhostState.Eaten:
+                return baseSpeed * LevelProgression.EatenSpeedMultiplier;
+
+            case GhostState.Chase:
+                return HasLineOfSightToPlayer(playerPos) ? baseSpeed * 1.15f : baseSpeed;
+
+            default:
+                return baseSpeed * 0.9f;
+        }
     }
 
     float GetWaypointReachThreshold()
@@ -244,7 +487,7 @@ public class EnemyMovement : MonoBehaviour
         return currentPath.Count - 1;
     }
 
-    Vector2 GetPathDirection(Vector2 playerPos)
+    Vector2 GetPathDirection()
     {
         if (currentPath.Count == 0)
             return Vector2.zero;
@@ -274,7 +517,15 @@ public class EnemyMovement : MonoBehaviour
             return ToCardinalDirection(target - (Vector2)rb.position);
         }
 
-        return ToCardinalDirection(playerPos - (Vector2)rb.position);
+        return ToCardinalDirection(GetTargetWorld() - (Vector2)rb.position);
+    }
+
+    Vector2 GetTargetWorld()
+    {
+        if (currentTargetCell.x == int.MinValue)
+            return player != null ? (Vector2)player.position : rb.position;
+
+        return MazeNavigation.GridToWorld(currentTargetCell);
     }
 
     static void EnsureEnemyIgnoresWallCollision()
@@ -313,10 +564,12 @@ public class EnemyMovement : MonoBehaviour
         return MazeNavigation.CanStepFromWorld(rb.position, dir);
     }
 
-    Vector2 GetGridFallbackDirection(Vector2 playerPos)
+    Vector2 GetGridFallbackDirection()
     {
         Vector2Int from = MazeNavigation.GetNearestWalkable(MazeNavigation.WorldToGrid(rb.position));
-        Vector2Int goal = MazeNavigation.GetNearestWalkable(MazeNavigation.WorldToGrid(playerPos));
+        Vector2Int goal = MazeNavigation.GetNearestWalkable(currentTargetCell.x == int.MinValue
+            ? MazeNavigation.WorldToGrid(player.position)
+            : currentTargetCell);
         return MazeNavigation.GetGridFallbackDirection(from, goal);
     }
 
@@ -409,19 +662,19 @@ public class EnemyMovement : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        TryKillPlayer(other);
+        HandleTriggerContact(other);
     }
 
     void OnTriggerStay2D(Collider2D other)
     {
-        TryKillPlayer(other);
+        HandleTriggerContact(other);
     }
 
-    void TryKillPlayer(Collider2D other)
+    void HandleTriggerContact(Collider2D other)
     {
-        if (!other.CompareTag("Player") || !CanDetectKill())
+        if (!other.CompareTag("Player") || !GameManager.IsGameplayActive)
             return;
 
-        TryKillPlayer();
+        ResolvePlayerContact();
     }
 }

@@ -14,7 +14,9 @@ public class GameAudioManager : MonoBehaviour
     AudioClip collectClip;
     AudioClip deathClip;
     AudioClip winClip;
-    AudioClip stealthClip;
+    AudioClip powerClip;
+    AudioClip ghostEatenClip;
+    AudioClip fruitClip;
     AudioClip musicClip;
 
     static bool gameplayScenesOnly = true;
@@ -46,7 +48,8 @@ public class GameAudioManager : MonoBehaviour
 
     void OnDestroy()
     {
-        GameManager.OnScoreChanged -= HandleScoreChanged;
+        GameManager.OnPelletEaten -= PlayCollect;
+        GameManager.OnPowerModeStarted -= PlayPower;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         if (Instance == this)
             Instance = null;
@@ -54,7 +57,8 @@ public class GameAudioManager : MonoBehaviour
 
     void Start()
     {
-        GameManager.OnScoreChanged += HandleScoreChanged;
+        GameManager.OnPelletEaten += PlayCollect;
+        GameManager.OnPowerModeStarted += PlayPower;
         TryStartMusicForCurrentScene();
     }
 
@@ -68,7 +72,9 @@ public class GameAudioManager : MonoBehaviour
         collectClip = LoadClip("Audio/collect", ProceduralAudio.CreateCollectClip);
         deathClip = LoadClip("Audio/death", ProceduralAudio.CreateDeathClip);
         winClip = LoadClip("Audio/win", ProceduralAudio.CreateWinClip);
-        stealthClip = LoadClip("Audio/stealth", ProceduralAudio.CreateStealthClip);
+        powerClip = LoadClip("Audio/stealth", ProceduralAudio.CreateStealthClip);
+        ghostEatenClip = LoadClip("Audio/ghost_eaten", ProceduralAudio.CreateGhostEatenClip);
+        fruitClip = LoadClip("Audio/fruit", ProceduralAudio.CreateFruitClip);
         musicClip = LoadClip("Audio/music_loop", ProceduralAudio.CreateMusicLoopClip);
     }
 
@@ -99,14 +105,6 @@ public class GameAudioManager : MonoBehaviour
             musicSource.Play();
     }
 
-    void HandleScoreChanged(int score, int total, bool stealthActivated)
-    {
-        PlayCollect();
-
-        if (stealthActivated)
-            PlayStealth();
-    }
-
     public void PlayCollect()
     {
         PlaySfx(collectClip, 0.95f + Random.Range(-0.05f, 0.05f));
@@ -129,9 +127,19 @@ public class GameAudioManager : MonoBehaviour
         PlaySfx(winClip);
     }
 
-    public void PlayStealth()
+    public void PlayPower()
     {
-        PlaySfx(stealthClip);
+        PlaySfx(powerClip);
+    }
+
+    public void PlayGhostEaten()
+    {
+        PlaySfx(ghostEatenClip);
+    }
+
+    public void PlayFruit()
+    {
+        PlaySfx(fruitClip);
     }
 
     public void ResumeMusic()

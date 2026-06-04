@@ -83,23 +83,24 @@ public static class GhostAppearance
         Sprite source,
         Color bodyColor,
         Vector2Int pupilOffset,
-        bool recolorBody)
+        bool recolorBody,
+        bool hideBody = false)
     {
         if (renderer == null || source == null)
             return;
 
         RegisterDefaultSourceSprite(source);
-        renderer.sprite = GetLookSprite(source, bodyColor, pupilOffset, recolorBody);
+        renderer.sprite = GetLookSprite(source, bodyColor, pupilOffset, recolorBody, hideBody);
         renderer.color = Color.white;
     }
 
-    static Sprite GetLookSprite(Sprite source, Color bodyColor, Vector2Int pupilOffset, bool recolorBody)
+    static Sprite GetLookSprite(Sprite source, Color bodyColor, Vector2Int pupilOffset, bool recolorBody, bool hideBody = false)
     {
-        int cacheKey = HashLook(source.GetInstanceID(), bodyColor, recolorBody, pupilOffset);
+        int cacheKey = HashLook(source.GetInstanceID(), bodyColor, recolorBody, pupilOffset, hideBody);
         if (LookSprites.TryGetValue(cacheKey, out Sprite cached))
             return cached;
 
-        GhostLayout layout = GetLayout(source, bodyColor, recolorBody);
+        GhostLayout layout = GetLayout(source, bodyColor, recolorBody, hideBody);
         Color[] pixels = (Color[])layout.basePixels.Clone();
 
         StampPupils(pixels, layout.width, layout.height, layout.leftAnchor, layout.leftPupilRel, pupilOffset);
@@ -151,9 +152,9 @@ public static class GhostAppearance
         }
     }
 
-    static GhostLayout GetLayout(Sprite source, Color bodyColor, bool recolorBody)
+    static GhostLayout GetLayout(Sprite source, Color bodyColor, bool recolorBody, bool hideBody = false)
     {
-        int layoutKey = HashLayout(source.GetInstanceID(), bodyColor, recolorBody);
+        int layoutKey = HashLayout(source.GetInstanceID(), bodyColor, recolorBody, hideBody);
         if (Layouts.TryGetValue(layoutKey, out GhostLayout cached))
             return cached;
 
@@ -217,6 +218,13 @@ public static class GhostAppearance
             if (IsEyeWhite(pixel))
             {
                 layout.basePixels[i] = Color.white;
+                continue;
+            }
+
+            // hideBody: modo "só olhos" (fantasma comido voltando para casa).
+            if (hideBody)
+            {
+                layout.basePixels[i] = Color.clear;
                 continue;
             }
 
@@ -298,7 +306,7 @@ public static class GhostAppearance
         }
     }
 
-    static int HashLayout(int spriteId, Color color, bool recolorBody)
+    static int HashLayout(int spriteId, Color color, bool recolorBody, bool hideBody = false)
     {
         unchecked
         {
@@ -307,16 +315,16 @@ public static class GhostAppearance
             hash = (hash * 397) ^ color.g.GetHashCode();
             hash = (hash * 397) ^ color.b.GetHashCode();
             hash = (hash * 397) ^ (recolorBody ? 1 : 0);
-            hash = (hash * 397) ^ 2;
+            hash = (hash * 397) ^ (hideBody ? 4 : 2);
             return hash;
         }
     }
 
-    static int HashLook(int spriteId, Color color, bool recolorBody, Vector2Int offset)
+    static int HashLook(int spriteId, Color color, bool recolorBody, Vector2Int offset, bool hideBody = false)
     {
         unchecked
         {
-            int hash = HashLayout(spriteId, color, recolorBody);
+            int hash = HashLayout(spriteId, color, recolorBody, hideBody);
             hash = (hash * 397) ^ 2;
             hash = (hash * 397) ^ offset.x;
             hash = (hash * 397) ^ offset.y;

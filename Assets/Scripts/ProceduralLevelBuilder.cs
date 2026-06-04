@@ -36,6 +36,23 @@ public class ProceduralLevelBuilder : MonoBehaviour
 
     public Vector2 PlayerSpawnWorld { get; private set; }
 
+    // Frota clássica: cor + personalidade por índice (0 = fantasma primário da cena).
+    static readonly Color[] FleetColors =
+    {
+        new Color(0.95f, 0.15f, 0.15f, 1f), // vermelho — direto
+        new Color(0.95f, 0.45f, 0.75f, 1f), // rosa — emboscada
+        new Color(0.15f, 0.85f, 0.95f, 1f), // ciano — errante
+        new Color(0.95f, 0.55f, 0.12f, 1f)  // laranja — emboscada
+    };
+
+    static readonly GhostPersonality[] FleetPersonalities =
+    {
+        GhostPersonality.Direct,
+        GhostPersonality.Ambush,
+        GhostPersonality.Wander,
+        GhostPersonality.Ambush
+    };
+
     private Transform generatedRoot;
     private readonly List<Vector2Int> pathCells = new List<Vector2Int>();
     private readonly HashSet<Vector2Int> pathCellSet = new HashSet<Vector2Int>();
@@ -83,8 +100,11 @@ public class ProceduralLevelBuilder : MonoBehaviour
         Vector2Int playerCell = FindSpawnCell(preferCorner: true);
         Vector2Int enemyCell = FindSpawnCell(preferCorner: false, avoid: playerCell);
 
-        SpawnPellets(maze, mazeOrigin, playerCell, enemyCell);
+        List<Vector2Int> powerCells = ChoosePowerPelletCells(playerCell);
+        SpawnPellets(maze, mazeOrigin, playerCell, enemyCell, powerCells);
+        SpawnPowerPellets(powerCells);
         PlaceActors(playerCell, enemyCell, mazeOrigin);
+        SpawnGhostFleet();
         RefreshGameManager();
 
         if (adjustCamera)
@@ -428,11 +448,140 @@ public class ProceduralLevelBuilder : MonoBehaviour
         }
     }
 
-    void SpawnPellets(MazeGenerator.MazeData maze, Vector2 origin, Vector2Int playerCell, Vector2Int enemyCell)
+    // Quatro power pellets, um próximo de cada canto do labirinto.
+    List<Vector2Int> ChoosePowerPelletCells(Vector2Int playerCell)
+    {
+        GetPathBounds(out int minX, out int maxX, out int minY, out int maxY);
+
+        Vector2Int[] corners =
+        {
+            new Vector2Int(minX, minY),
+            new Vector2Int(maxX, minY),
+            new Vector2Int(minX, maxY),
+            new Vector2Int(maxX, maxY)
+        };
+
+        List<Vector2Int> chosen = new List<Vector2Int>();
+
+        foreach (Vector2Int corner in corners)
+        {
+            Vector2Int best = default;
+            int bestDist = int.MaxValue;
+            bool found = false;
+
+            foreach (Vector2Int cell in pathCells)
+            {
+                if (cell == playerCell || chosen.Contains(cell))
+                    continue;
+
+                if (Vector2Int.Distance(cell, playerCell) < 2f)
+                    continue;
+
+                int dist = Mathf.Abs(cell.x - corner.x) + Mathf.Abs(cell.y - corner.y);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = cell;
+                    found = true;
+                }
+            }
+
+            if (found)
+                chosen.Add(best);
+        }
+
+        return chosen;
+    }
+
+    void SpawnPowerPellets(List<Vector2Int> cells)
+    {
+        foreach (Vector2Int cell in cells)
+        {
+            Vector3 position = GridToWorld(mazeOrigin, cell.x, cell.y);
+            GameObject pellet = CreatePellet(position);
+            pellet.name = "PowerPellet";
+
+            // Troca o Collectible comum pelo PowerPellet (imediato: o GameManager
+            // conta os Collectibles ainda neste frame).
+            Collectible plain = pellet.GetComponent<Collectible>();
+            if (plain != null && !(plain is PowerPellet))
+                DestroyImmediate(plain);
+
+            pellet.AddComponent<PowerPellet>();
+
+            SpriteRenderer renderer = pellet.GetComponent<SpriteRenderer>();
+            if (renderer != null)
+                renderer.color = new Color(1f, 0.96f, 0.45f, 1f);
+
+            pellet.transform.localScale = Vector3.one * (0.55f * cellSize);
+            pellet.transform.SetParent(generatedRoot, true);
+        }
+    }
+
+    void SpawnGhostFleet()
+    {
+        bool isTutorial = gameObject.scene.name == "Fase1";
+        int desired = LevelProgression.GhostCount(isTutorial);
+        Vector2Int[] corners = GetScatterCorners();
+
+        if (enemy != null)
+        {
+            EnemyMovement primary = enemy.GetComponent<EnemyMovement>();
+            if (primary != null)
+            {
+                primary.personality = FleetPersonalities[0];
+                primary.SetScatterCorner(corners[0]);
+            }
+        }
+
+        for (int i = 1; i < desired; i++)
+        {
+            Transform ghost = SpawnSecondaryEnemy(enemy, FleetColors[i % FleetColors.Length]);
+            if (ghost == null)
+                continue;
+
+            EnemyMovement movement = ghost.GetComponent<EnemyMovement>();
+            if (movement != null)
+            {
+                movement.personality = FleetPersonalities[i % FleetPersonalities.Length];
+                movement.SetScatterCorner(corners[i % corners.Length]);
+            }
+        }
+    }
+
+    // Cada fantasma recua para um canto diferente no modo scatter.
+    Vector2Int[] GetScatterCorners()
+    {
+        GetPathBounds(out int minX, out int maxX, out int minY, out int maxY);
+
+        return new[]
+        {
+            new Vector2Int(maxX, maxY),
+            new Vector2Int(minX, minY),
+            new Vector2Int(maxX, minY),
+            new Vector2Int(minX, maxY)
+        };
+    }
+
+    public Vector2 GetFruitSpawnWorld()
+    {
+        Vector2Int cell = MazeNavigation.GetNearestWalkable(MazeNavigation.WorldToGrid(mazeCenter));
+        return MazeNavigation.GridToWorld(cell);
+    }
+
+    public float GetFruitScale()
+    {
+        return cellSize * 0.7f;
+    }
+
+    void SpawnPellets(MazeGenerator.MazeData maze, Vector2 origin, Vector2Int playerCell, Vector2Int enemyCell, List<Vector2Int> powerCells)
     {
         foreach (Vector2Int cell in pathCells)
         {
             if (cell == playerCell || cell == enemyCell)
+                continue;
+
+            if (powerCells.Contains(cell))
                 continue;
 
             if (Vector2Int.Distance(cell, playerCell) < 1.5f)

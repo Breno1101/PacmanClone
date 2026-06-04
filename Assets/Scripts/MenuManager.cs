@@ -113,7 +113,8 @@ public class MenuManager : MonoBehaviour
     public void GoToGame()
     {
         TutorialState.skipTutorial = true;
-        PlayerStealthMode.Reset();
+        PowerMode.Reset();
+        LevelProgression.ResetToFirstLevel();
         SceneManager.LoadScene("Fase2");
     }
 

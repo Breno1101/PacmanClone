@@ -39,7 +39,7 @@ public class PlayerStealthVisual : MonoBehaviour
         if (body == null)
             return;
 
-        bool stealthActive = PlayerStealthMode.IsActive;
+        bool stealthActive = PowerMode.IsActive;
 
         if (animator != null)
             animator.SetBool(StealthHash, stealthActive);

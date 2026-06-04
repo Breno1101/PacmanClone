@@ -58,7 +58,7 @@ No Unity test infra in repo; validation = compile-check via reading + user playt
 
 ## Progress
 
-- [ ] Phase 1
+- [x] Phase 1 — commit 34c3c9b
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4

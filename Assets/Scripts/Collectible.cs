@@ -4,6 +4,8 @@ public class Collectible : MonoBehaviour
 {
     private bool collected;
 
+    public virtual int PointValue => 10;
+
     void OnTriggerEnter2D(Collider2D other)
     {
         TryCollect(other);
@@ -25,7 +27,7 @@ public class Collectible : MonoBehaviour
             GameManager.instance = FindFirstObjectByType<GameManager>();
 
         if (GameManager.instance != null)
-            GameManager.instance.AddScore();
+            GameManager.instance.OnCollectibleEaten(this);
 
         Destroy(gameObject);
     }

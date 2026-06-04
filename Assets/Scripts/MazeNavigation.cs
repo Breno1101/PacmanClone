@@ -53,6 +53,16 @@ public static class MazeNavigation
         return origin + new Vector2(grid.x * cellSize, grid.y * cellSize);
     }
 
+    public static Vector2Int ClampToGrid(Vector2Int cell)
+    {
+        if (!IsReady)
+            return cell;
+
+        return new Vector2Int(
+            Mathf.Clamp(cell.x, 0, gridWidth - 1),
+            Mathf.Clamp(cell.y, 0, gridHeight - 1));
+    }
+
     public static bool IsWalkable(Vector2Int cell)
     {
         if (!IsReady)

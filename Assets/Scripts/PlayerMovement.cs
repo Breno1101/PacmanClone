@@ -15,6 +15,9 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private CircleCollider2D movementCircle;
 
+    // Direção atual de movimento (usada pelos fantasmas de emboscada).
+    public Vector2 CurrentDirection => currentDirection;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();

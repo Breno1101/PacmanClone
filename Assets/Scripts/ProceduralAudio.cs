@@ -33,6 +33,20 @@ public static class ProceduralAudio
             Tone(1760f, 0.1f, 0.2f)));
     }
 
+    public static AudioClip CreateGhostEatenClip()
+    {
+        return BuildClip("ghost_eaten", Concat(
+            Sweep(1200f, 400f, 0.12f, 0.3f),
+            Tone(1568f, 0.1f, 0.3f)));
+    }
+
+    public static AudioClip CreateFruitClip()
+    {
+        return BuildClip("fruit", Concat(
+            Tone(660f, 0.07f, 0.3f),
+            Tone(990f, 0.12f, 0.32f)));
+    }
+
     public static AudioClip CreateMusicLoopClip()
     {
         float[] notes = { 262f, 330f, 392f, 523f, 392f, 330f };

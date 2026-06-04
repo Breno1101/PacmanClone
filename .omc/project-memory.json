@@ -82,38 +82,56 @@
   "hotPaths": [
     {
       "path": "Assets/Scripts/EnemyMovement.cs",
-      "accessCount": 5,
-      "lastAccessed": 1780613133633,
+      "accessCount": 8,
+      "lastAccessed": 1780613540216,
       "type": "file"
     },
     {
       "path": "Assets/Scripts/ProceduralLevelBuilder.cs",
-      "accessCount": 5,
-      "lastAccessed": 1780613148750,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/GameManager.cs",
-      "accessCount": 3,
-      "lastAccessed": 1780613177237,
-      "type": "file"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
-      "accessCount": 2,
-      "lastAccessed": 1780612932497,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/PlayerMovement.cs",
-      "accessCount": 2,
-      "lastAccessed": 1780613072911,
+      "accessCount": 8,
+      "lastAccessed": 1780613722003,
       "type": "file"
     },
     {
       "path": "Assets/Scripts/GameAudioManager.cs",
-      "accessCount": 2,
-      "lastAccessed": 1780613151072,
+      "accessCount": 7,
+      "lastAccessed": 1780613651760,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GhostAppearance.cs",
+      "accessCount": 5,
+      "lastAccessed": 1780613389847,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GhostEyeLook.cs",
+      "accessCount": 4,
+      "lastAccessed": 1780613408046,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GameManager.cs",
+      "accessCount": 4,
+      "lastAccessed": 1780613605084,
+      "type": "file"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-06-04-pacman-ux-overhaul-design.md",
+      "accessCount": 3,
+      "lastAccessed": 1780613315539,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerMovement.cs",
+      "accessCount": 3,
+      "lastAccessed": 1780613616895,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ScoreHUD.cs",
+      "accessCount": 3,
+      "lastAccessed": 1780613636693,
       "type": "file"
     },
     {
@@ -123,15 +141,39 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/ScoreHUD.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609656350,
+      "path": "Assets/Scripts/Collectible.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613342426,
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/Collectible.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609657746,
+      "path": "Assets/Scripts/PowerPellet.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613368625,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MazeNavigation.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613533071,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PlayerStealthVisual.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613618515,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/MenuManager.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613620751,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/ProceduralAudio.cs",
+      "accessCount": 2,
+      "lastAccessed": 1780613654802,
       "type": "file"
     },
     {
@@ -153,39 +195,9 @@
       "type": "file"
     },
     {
-      "path": "Assets/Scripts/MenuManager.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609664838,
-      "type": "file"
-    },
-    {
       "path": "Assets/Scripts/SecondaryEnemySpawner.cs",
       "accessCount": 1,
       "lastAccessed": 1780609665783,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/PlayerStealthVisual.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609666221,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/ProceduralAudio.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780609666514,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/MazeNavigation.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780612794788,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/GhostAppearance.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780612795703,
       "type": "file"
     },
     {
@@ -198,12 +210,6 @@
       "path": "Assets/Scripts/MazeGenerator.cs",
       "accessCount": 1,
       "lastAccessed": 1780612796627,
-      "type": "file"
-    },
-    {
-      "path": "Assets/Scripts/GhostEyeLook.cs",
-      "accessCount": 1,
-      "lastAccessed": 1780612797546,
       "type": "file"
     },
     {
@@ -222,6 +228,30 @@
       "path": "Assets/Scripts/HudBanner.cs",
       "accessCount": 1,
       "lastAccessed": 1780613114332,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/PowerMode.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780613319855,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/GhostMode.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780613324041,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/LevelProgression.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780613334409,
+      "type": "file"
+    },
+    {
+      "path": "Assets/Scripts/BonusFruit.cs",
+      "accessCount": 1,
+      "lastAccessed": 1780613357381,
       "type": "file"
     }
   ],

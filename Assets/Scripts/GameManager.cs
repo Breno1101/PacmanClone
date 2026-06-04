@@ -16,13 +16,15 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    public static event Action<int, int, bool> OnScoreChanged;
+    public static event Action<int> OnPointsChanged;
     public static event Action<int> OnLivesChanged;
+    public static event Action OnPelletEaten;
+    public static event Action OnPowerModeStarted;
 
     public const int StartingLives = 3;
 
-    public int score = 0;
-    public int totalCollectibles;
+    public int score = 0;            // pontos acumulados no jogo
+    public int totalCollectibles;    // bolinhas (incl. power pellets) do nível
     public WinManager winManager;
 
     [SerializeField] private float readyDuration = 1.6f;
@@ -31,9 +33,12 @@ public class GameManager : MonoBehaviour
 
     public GameState State { get; private set; } = GameState.Boot;
     public int Lives { get; private set; } = StartingLives;
+    public int PelletsEaten { get; private set; }
 
     private Vector3 playerScaleBeforeDeath;
     private bool hasStoredPlayerScale;
+    private bool fruit30Spawned;
+    private bool fruit70Spawned;
 
     // Atores (player/fantasmas) só se movem e matam durante Playing.
     public static bool IsGameplayActive =>
@@ -57,40 +62,106 @@ public class GameManager : MonoBehaviour
         StartCoroutine(ReadySequence());
     }
 
+    void Update()
+    {
+        // Ondas scatter/chase só avançam com o jogo rolando.
+        if (State == GameState.Playing)
+            GhostMode.Advance(Time.deltaTime);
+    }
+
     public void RefreshCollectibleCount()
     {
         score = 0;
-        PlayerStealthMode.Reset();
+        PelletsEaten = 0;
+        fruit30Spawned = false;
+        fruit70Spawned = false;
+        PowerMode.Reset();
+        GhostMode.Reset();
+
         Collectible[] collectibles = FindObjectsByType<Collectible>(
             FindObjectsInactive.Exclude,
             FindObjectsSortMode.None);
         totalCollectibles = collectibles.Length;
-        NotifyScoreChanged(false);
+        OnPointsChanged?.Invoke(score);
     }
 
-    public void AddScore()
+    public void OnCollectibleEaten(Collectible collectible)
     {
-        if (State == GameState.Dying || State == GameState.GameOver)
+        if (State == GameState.Dying || State == GameState.LevelClear || State == GameState.GameOver)
             return;
 
-        score++;
+        PelletsEaten++;
+        AddPoints(collectible.PointValue);
+        OnPelletEaten?.Invoke();
 
-        bool stealthActivated = PlayerStealthMode.ShouldActivateAtScore(score);
-        if (stealthActivated)
-            PlayerStealthMode.Activate();
+        if (collectible is PowerPellet)
+            StartPowerMode();
 
-        if (SecondaryEnemySpawner.Instance != null)
-            SecondaryEnemySpawner.Instance.TrySpawnAtScore(score);
+        TrySpawnFruit();
 
-        NotifyScoreChanged(stealthActivated);
-
-        if (score >= totalCollectibles)
-            ShowWin();
+        if (PelletsEaten >= totalCollectibles)
+            HandleLevelComplete();
     }
 
-    void NotifyScoreChanged(bool stealthActivated)
+    public void OnGhostEaten(EnemyMovement ghost)
     {
-        OnScoreChanged?.Invoke(score, totalCollectibles, stealthActivated);
+        AddPoints(PowerMode.NextGhostPoints());
+
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayGhostEaten();
+    }
+
+    public void OnFruitCollected(Vector3 position)
+    {
+        AddPoints(LevelProgression.FruitPoints);
+
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayFruit();
+    }
+
+    void AddPoints(int points)
+    {
+        score += points;
+        OnPointsChanged?.Invoke(score);
+    }
+
+    void StartPowerMode()
+    {
+        PowerMode.Activate(LevelProgression.FrightenedDuration);
+
+        foreach (EnemyMovement ghost in FindObjectsByType<EnemyMovement>(
+                     FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            ghost.OnPowerModeStarted();
+
+        OnPowerModeStarted?.Invoke();
+    }
+
+    void TrySpawnFruit()
+    {
+        if (totalCollectibles <= 0)
+            return;
+
+        float progress = (float)PelletsEaten / totalCollectibles;
+
+        if (!fruit30Spawned && progress >= 0.3f)
+        {
+            fruit30Spawned = true;
+            SpawnFruit();
+        }
+        else if (!fruit70Spawned && progress >= 0.7f)
+        {
+            fruit70Spawned = true;
+            SpawnFruit();
+        }
+    }
+
+    void SpawnFruit()
+    {
+        ProceduralLevelBuilder builder = ProceduralLevelBuilder.Instance;
+        if (builder == null)
+            return;
+
+        BonusFruit.Spawn(builder.GetFruitSpawnWorld(), builder.GetFruitScale());
     }
 
     IEnumerator ReadySequence()
@@ -118,7 +189,7 @@ public class GameManager : MonoBehaviour
     IEnumerator DeathSequence()
     {
         State = GameState.Dying;
-        PlayerStealthMode.Reset();
+        PowerMode.Reset();
 
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PauseMusic();
@@ -200,7 +271,13 @@ public class GameManager : MonoBehaviour
                      FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             ghost.ResetForRespawn();
 
-        PlayerStealthMode.Reset();
+        PowerMode.Reset();
+    }
+
+    void HandleLevelComplete()
+    {
+        State = GameState.LevelClear;
+        ShowWin();
     }
 
     void ShowWin()

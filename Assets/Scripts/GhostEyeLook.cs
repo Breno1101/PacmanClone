@@ -10,6 +10,9 @@ public class GhostEyeLook : MonoBehaviour
     Sprite sourceSprite;
     Color bodyColor = Color.white;
     bool recolorBody;
+    bool hideBody;
+    Color normalBodyColor = Color.white;
+    bool normalRecolorBody;
     Vector2Int lastOffset = new Vector2Int(int.MinValue, int.MinValue);
     bool configured;
 
@@ -49,8 +52,28 @@ public class GhostEyeLook : MonoBehaviour
         sourceSprite = source;
         bodyColor = tint;
         this.recolorBody = recolorBody;
+        normalBodyColor = tint;
+        normalRecolorBody = recolorBody;
+        hideBody = false;
         configured = source != null && renderer != null;
         lastOffset = new Vector2Int(int.MinValue, int.MinValue);
+        RefreshLook();
+    }
+
+    // Sobrescreve o visual mantendo o look normal guardado (frightened/eaten).
+    public void SetLookOverride(Color tint, bool recolor, bool hide)
+    {
+        bodyColor = tint;
+        recolorBody = recolor;
+        hideBody = hide;
+        RefreshLook();
+    }
+
+    public void SetNormalLook()
+    {
+        bodyColor = normalBodyColor;
+        recolorBody = normalRecolorBody;
+        hideBody = false;
         RefreshLook();
     }
 
@@ -78,7 +101,7 @@ public class GhostEyeLook : MonoBehaviour
             return;
 
         lastOffset = offset;
-        GhostAppearance.ApplyPupilLook(spriteRenderer, sourceSprite, bodyColor, offset, recolorBody);
+        GhostAppearance.ApplyPupilLook(spriteRenderer, sourceSprite, bodyColor, offset, recolorBody, hideBody);
     }
 
     public void RefreshLook()
