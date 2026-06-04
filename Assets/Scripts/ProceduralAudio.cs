@@ -1,0 +1,119 @@
+using UnityEngine;
+
+public static class ProceduralAudio
+{
+    const int SampleRate = 44100;
+
+    public static AudioClip CreateCollectClip()
+    {
+        return BuildClip("collect", Concat(
+            Tone(880f, 0.04f, 0.35f),
+            Tone(1320f, 0.03f, 0.2f)));
+    }
+
+    public static AudioClip CreateDeathClip()
+    {
+        return BuildClip("death", Sweep(440f, 80f, 0.45f, 0.4f));
+    }
+
+    public static AudioClip CreateWinClip()
+    {
+        return BuildClip("win", Concat(
+            Tone(523f, 0.1f, 0.3f),
+            Tone(659f, 0.1f, 0.3f),
+            Tone(784f, 0.1f, 0.3f),
+            Tone(1047f, 0.28f, 0.35f)));
+    }
+
+    public static AudioClip CreateStealthClip()
+    {
+        return BuildClip("stealth", Concat(
+            Tone(440f, 0.07f, 0.22f),
+            Tone(880f, 0.12f, 0.28f),
+            Tone(1760f, 0.1f, 0.2f)));
+    }
+
+    public static AudioClip CreateMusicLoopClip()
+    {
+        float[] notes = { 262f, 330f, 392f, 523f, 392f, 330f };
+        float noteLen = 0.22f;
+        float gap = 0.02f;
+        int samplesPerNote = Mathf.RoundToInt(SampleRate * noteLen);
+        int gapSamples = Mathf.RoundToInt(SampleRate * gap);
+        int total = (samplesPerNote + gapSamples) * notes.Length;
+        float[] data = new float[total];
+        int index = 0;
+
+        foreach (float freq in notes)
+        {
+            float[] note = Tone(freq, noteLen, 0.12f);
+            for (int i = 0; i < note.Length; i++)
+                data[index++] = note[i];
+
+            for (int i = 0; i < gapSamples; i++)
+                data[index++] = 0f;
+        }
+
+        return BuildClip("music", data);
+    }
+
+    static float[] Concat(params float[][] parts)
+    {
+        int length = 0;
+        foreach (float[] part in parts)
+            length += part.Length;
+
+        float[] result = new float[length];
+        int index = 0;
+        foreach (float[] part in parts)
+        {
+            for (int i = 0; i < part.Length; i++)
+                result[index++] = part[i];
+        }
+
+        return result;
+    }
+
+    static float[] Tone(float frequency, float duration, float volume)
+    {
+        int count = Mathf.Max(1, Mathf.RoundToInt(SampleRate * duration));
+        float[] data = new float[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)SampleRate;
+            float attack = Mathf.Clamp01(i / (SampleRate * 0.01f));
+            float release = Mathf.Clamp01((count - i) / (SampleRate * 0.05f));
+            float envelope = attack * release;
+            data[i] = Mathf.Sin(2f * Mathf.PI * frequency * t) * volume * envelope;
+        }
+
+        return data;
+    }
+
+    static float[] Sweep(float fromHz, float toHz, float duration, float volume)
+    {
+        int count = Mathf.Max(1, Mathf.RoundToInt(SampleRate * duration));
+        float[] data = new float[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)count;
+            float freq = Mathf.Lerp(fromHz, toHz, t);
+            float envelope = (1f - t) * volume;
+            data[i] = Mathf.Sin(2f * Mathf.PI * freq * (i / (float)SampleRate)) * envelope;
+        }
+
+        return data;
+    }
+
+    static AudioClip BuildClip(string name, float[] data)
+    {
+        for (int i = 0; i < data.Length; i++)
+            data[i] = Mathf.Clamp(data[i], -1f, 1f);
+
+        AudioClip clip = AudioClip.Create(name, data.Length, 1, SampleRate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+}
